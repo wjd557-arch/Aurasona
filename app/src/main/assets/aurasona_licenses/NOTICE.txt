@@ -1,0 +1,22 @@
+Aurasona is a modified version of BitChord (TeamBitChord and contributors), GPL v3.
+Source and dated changes: https://github.com/wjd557-arch/Aurasona
+For the corresponding source, use the release matching the installed build.
+Upstream: https://github.com/TeamBitChord/BitChord
+
+Square by Lelonio and contributors, v2.14.1, GPL-3.0-or-later
+https://github.com/Lelonio/Square/tree/d4a624329d7c83d0f444a03d1c2f678595d9e5d8
+Aurasona contributors adapted SoloistRuntime.kt, SoloistDownload.kt and
+ZeroConf.kt on 2026-12-30. Square runtime helpers include libsqlaunch.so,
+libsqpulse.so, libsqaudit.so and libsqguard.so. See GPL-3.0.txt.
+
+GNU C Library, Free Software Foundation and contributors, LGPL-2.1-or-later.
+Debian glibc 2.41-12+deb13u5 arm64, with Square's loader and libc changes.
+libsqld.so libsqc.so libsqm.so libsqpthread.so libsqdl.so libsqrt.so
+See LGPL-2.1.txt.
+
+GCC runtime libraries, Free Software Foundation and contributors.
+libsqgcc.so libsqatomic.so. See GPL-3.0.txt and GCC-exception-3.1.txt.
+
+Design inspiration: https://github.com/aarush-io/melo
+Spotify Soloist is separately downloaded from Spotify.
+All respective copyrights remain with their holders. No warranty.

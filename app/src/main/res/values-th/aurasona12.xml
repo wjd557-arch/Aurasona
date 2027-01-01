@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aur12_0">"รูปแบบเครื่องเล่น"</string>
+    <string name="aur12_1">"รูปแบบอินเทอร์เฟซ"</string>
+    <string name="aur12_2">"ลำดับการเล่น"</string>
+    <string name="aur12_3">"แหล่งภายนอก"</string>
+    <string name="aur12_4">"เอาต์พุตเสียง"</string>
+    <string name="aur12_5">"เนื้อเพลง"</string>
+    <string name="aur12_6">"เล่นซ้ำ"</string>
+    <string name="aur12_7">"เครดิตอัลบั้ม"</string>
+    <string name="aur12_8">"แนะนำ"</string>
+    <string name="aur12_9">"แหล่งเล่นเพลง"</string>
+    <string name="aur12_10">"ไล่สีด้านบน"</string>
+    <string name="aur12_11">"เนื้อเพลงบนปก"</string>
+    <string name="aur12_12">"ปกเคลื่อนไหว"</string>
+    <string name="aur12_13">"เปิดแดชบอร์ด"</string>
+    <string name="aur12_14">"ตั้งค่าภายหลัง"</string>
+    <string name="aur12_15">"เลือกบริการ"</string>
+    <string name="aur12_16">"สำรองข้อมูลในเครื่อง"</string>
+    <string name="aur12_17">"กู้คืน"</string>
+    <string name="aur12_18">"ซ่อนปุ่ม Canvas อัตโนมัติ"</string>
+    <string name="aur12_19">"เมนูเพลง"</string>
+    <string name="aur12_20">"สูงมาก"</string>
+    <string name="aur12_21">"กำลังตรวจสอบคุณภาพ…"</string>
+    <string name="aur12_22">"ตั้งค่าการเล่น"</string>
+    <string name="aur12_23">"เล่นเบื้องหลัง"</string>
+    <string name="aur12_24">"เชื่อมต่อลำโพงล่าสุดเมื่อเล่นครั้งแรก"</string>
+    <string name="aur12_25">"เลือก FLAC ก่อนถ้ามี"</string>
+    <string name="aur12_26">"โหลด AAC ทั้งหมดก่อนเล่น"</string>
+    <string name="aur12_27">"เลือกบริการ"</string>
+    <string name="aur12_28">"กำลังโหลดเพลง"</string>
+    <string name="aur12_29">"คลังในอุปกรณ์"</string>
+    <string name="aur12_30">"ผลการค้นหา"</string>
+    <string name="aur12_31">"สุ่มอัจฉริยะ"</string>
+</resources>

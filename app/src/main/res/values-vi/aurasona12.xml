@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aur12_0">"Kiểu trình phát"</string>
+    <string name="aur12_1">"Kiểu giao diện"</string>
+    <string name="aur12_2">"Ưu tiên phát"</string>
+    <string name="aur12_3">"Nguồn bên ngoài"</string>
+    <string name="aur12_4">"Đầu ra âm thanh"</string>
+    <string name="aur12_5">"Lời bài hát"</string>
+    <string name="aur12_6">"Lặp lại"</string>
+    <string name="aur12_7">"Ê-kíp album"</string>
+    <string name="aur12_8">"Đề xuất"</string>
+    <string name="aur12_9">"Nguồn phát"</string>
+    <string name="aur12_10">"Chuyển màu phía trên"</string>
+    <string name="aur12_11">"Lời bài hát trên ảnh bìa"</string>
+    <string name="aur12_12">"Ảnh bìa động"</string>
+    <string name="aur12_13">"Mở bảng điều khiển"</string>
+    <string name="aur12_14">"Thiết lập sau"</string>
+    <string name="aur12_15">"Chọn dịch vụ"</string>
+    <string name="aur12_16">"Sao lưu cục bộ"</string>
+    <string name="aur12_17">"Khôi phục"</string>
+    <string name="aur12_18">"Tự ẩn điều khiển Canvas"</string>
+    <string name="aur12_19">"Menu bài hát"</string>
+    <string name="aur12_20">"Rất cao"</string>
+    <string name="aur12_21">"Đang kiểm tra chất lượng…"</string>
+    <string name="aur12_22">"Cài đặt phát"</string>
+    <string name="aur12_23">"Phát trong nền"</string>
+    <string name="aur12_24">"Kết nối loa gần nhất khi phát lần đầu"</string>
+    <string name="aur12_25">"Ưu tiên FLAC nếu có"</string>
+    <string name="aur12_26">"Tải toàn bộ AAC trước khi phát"</string>
+    <string name="aur12_27">"Chọn dịch vụ"</string>
+    <string name="aur12_28">"Đang tải bài hát"</string>
+    <string name="aur12_29">"Thư viện trên thiết bị"</string>
+    <string name="aur12_30">"Kết quả tìm kiếm"</string>
+    <string name="aur12_31">"Trộn thông minh"</string>
+</resources>

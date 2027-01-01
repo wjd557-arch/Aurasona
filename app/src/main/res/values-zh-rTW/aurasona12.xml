@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aur12_0">"播放器樣式"</string>
+    <string name="aur12_1">"介面樣式"</string>
+    <string name="aur12_2">"播放優先順序"</string>
+    <string name="aur12_3">"外部音源"</string>
+    <string name="aur12_4">"音訊輸出"</string>
+    <string name="aur12_5">"歌詞"</string>
+    <string name="aur12_6">"重複播放"</string>
+    <string name="aur12_7">"專輯製作人員"</string>
+    <string name="aur12_8">"推薦播放清單"</string>
+    <string name="aur12_9">"播放音源"</string>
+    <string name="aur12_10">"頂端漸層"</string>
+    <string name="aur12_11">"在封面上顯示歌詞"</string>
+    <string name="aur12_12">"動態封面優先順序"</string>
+    <string name="aur12_13">"開啟控制台"</string>
+    <string name="aur12_14">"稍後設定"</string>
+    <string name="aur12_15">"選擇音樂服務"</string>
+    <string name="aur12_16">"本機備份"</string>
+    <string name="aur12_17">"還原"</string>
+    <string name="aur12_18">"自動隱藏 Canvas 控制項"</string>
+    <string name="aur12_19">"歌曲選單"</string>
+    <string name="aur12_20">"極高"</string>
+    <string name="aur12_21">"正在檢查音質…"</string>
+    <string name="aur12_22">"播放設定"</string>
+    <string name="aur12_23">"背景播放"</string>
+    <string name="aur12_24">"首次播放時連線至上次使用的喇叭"</string>
+    <string name="aur12_25">"優先使用 FLAC"</string>
+    <string name="aur12_26">"完整載入 AAC 後播放"</string>
+    <string name="aur12_27">"重新選擇服務"</string>
+    <string name="aur12_28">"正在載入歌曲"</string>
+    <string name="aur12_29">"本機音樂庫"</string>
+    <string name="aur12_30">"搜尋結果"</string>
+    <string name="aur12_31">"智慧隨機播放"</string>
+</resources>

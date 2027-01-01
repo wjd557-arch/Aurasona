@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aur12_0">"Playerstil"</string>
+    <string name="aur12_1">"Oberflächenstil"</string>
+    <string name="aur12_2">"Wiedergabepriorität"</string>
+    <string name="aur12_3">"Externe Quellen"</string>
+    <string name="aur12_4">"Audioausgabe"</string>
+    <string name="aur12_5">"Songtext"</string>
+    <string name="aur12_6">"Wiederholen"</string>
+    <string name="aur12_7">"Albumcredits"</string>
+    <string name="aur12_8">"Empfehlungen"</string>
+    <string name="aur12_9">"Wiedergabequelle"</string>
+    <string name="aur12_10">"Farbverlauf oben"</string>
+    <string name="aur12_11">"Songtext auf dem Cover"</string>
+    <string name="aur12_12">"Animiertes Cover"</string>
+    <string name="aur12_13">"Dashboard öffnen"</string>
+    <string name="aur12_14">"Später einrichten"</string>
+    <string name="aur12_15">"Dienst auswählen"</string>
+    <string name="aur12_16">"Lokale Sicherung"</string>
+    <string name="aur12_17">"Wiederherstellen"</string>
+    <string name="aur12_18">"Canvas-Steuerung ausblenden"</string>
+    <string name="aur12_19">"Titelmenü"</string>
+    <string name="aur12_20">"Sehr hoch"</string>
+    <string name="aur12_21">"Qualität wird geprüft…"</string>
+    <string name="aur12_22">"Wiedergabeeinstellungen"</string>
+    <string name="aur12_23">"Hintergrundwiedergabe"</string>
+    <string name="aur12_24">"Beim ersten Abspielen letzten Lautsprecher verbinden"</string>
+    <string name="aur12_25">"FLAC bevorzugen, falls verfügbar"</string>
+    <string name="aur12_26">"AAC vor der Wiedergabe vollständig laden"</string>
+    <string name="aur12_27">"Dienste wählen"</string>
+    <string name="aur12_28">"Titel wird geladen"</string>
+    <string name="aur12_29">"Lokale Bibliothek"</string>
+    <string name="aur12_30">"Suchergebnisse"</string>
+    <string name="aur12_31">"Intelligente Zufallswiedergabe"</string>
+</resources>

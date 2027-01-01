@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aura13_source">Playback source</string>
+    <string name="aura13_track">For this track only</string>
+    <string name="aura13_current">Now playing</string>
+    <string name="aura13_empty">No playback sources available.</string>
+    <string name="aura13_dlna">Switch to this phone to use Soloist while DLNA is connected.</string>
+    <string name="aura13_awake">Keep the screen awake while Aurasona is in the foreground.</string>
+</resources>

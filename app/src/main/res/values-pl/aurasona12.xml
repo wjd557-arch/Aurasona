@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aur12_0">"Styl odtwarzacza"</string>
+    <string name="aur12_1">"Styl interfejsu"</string>
+    <string name="aur12_2">"Priorytet odtwarzania"</string>
+    <string name="aur12_3">"Źródła zewnętrzne"</string>
+    <string name="aur12_4">"Wyjście audio"</string>
+    <string name="aur12_5">"Tekst utworu"</string>
+    <string name="aur12_6">"Powtarzaj"</string>
+    <string name="aur12_7">"Twórcy albumu"</string>
+    <string name="aur12_8">"Polecane"</string>
+    <string name="aur12_9">"Źródło odtwarzania"</string>
+    <string name="aur12_10">"Gradient u góry"</string>
+    <string name="aur12_11">"Tekst na okładce"</string>
+    <string name="aur12_12">"Animowana okładka"</string>
+    <string name="aur12_13">"Otwórz panel"</string>
+    <string name="aur12_14">"Skonfiguruj później"</string>
+    <string name="aur12_15">"Wybierz usługę"</string>
+    <string name="aur12_16">"Kopia lokalna"</string>
+    <string name="aur12_17">"Przywróć"</string>
+    <string name="aur12_18">"Ukrywaj przyciski Canvas"</string>
+    <string name="aur12_19">"Menu utworu"</string>
+    <string name="aur12_20">"Bardzo wysoka"</string>
+    <string name="aur12_21">"Sprawdzanie jakości…"</string>
+    <string name="aur12_22">"Ustawienia odtwarzania"</string>
+    <string name="aur12_23">"Odtwarzanie w tle"</string>
+    <string name="aur12_24">"Połącz z ostatnim głośnikiem przy pierwszym odtwarzaniu"</string>
+    <string name="aur12_25">"Preferuj FLAC, gdy jest dostępny"</string>
+    <string name="aur12_26">"Wczytaj cały plik AAC przed odtworzeniem"</string>
+    <string name="aur12_27">"Wybierz usługi"</string>
+    <string name="aur12_28">"Wczytywanie utworu"</string>
+    <string name="aur12_29">"Biblioteka lokalna"</string>
+    <string name="aur12_30">"Wyniki wyszukiwania"</string>
+    <string name="aur12_31">"Inteligentne mieszanie"</string>
+</resources>

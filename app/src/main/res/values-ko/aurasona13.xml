@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aura13_source">재생 소스</string>
+    <string name="aura13_track">이 곡에만 적용돼요</string>
+    <string name="aura13_current">현재 재생 중</string>
+    <string name="aura13_empty">사용할 수 있는 재생 소스가 없어요.</string>
+    <string name="aura13_dlna">Soloist를 사용하려면 DLNA 출력을 이 휴대전화로 전환하세요.</string>
+    <string name="aura13_awake">Aurasona를 사용하는 동안 화면이 자동으로 꺼지지 않아요.</string>
+</resources>

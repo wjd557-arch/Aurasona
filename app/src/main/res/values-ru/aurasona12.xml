@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aur12_0">"Стиль плеера"</string>
+    <string name="aur12_1">"Стиль интерфейса"</string>
+    <string name="aur12_2">"Приоритет воспроизведения"</string>
+    <string name="aur12_3">"Внешние источники"</string>
+    <string name="aur12_4">"Аудиовыход"</string>
+    <string name="aur12_5">"Текст песни"</string>
+    <string name="aur12_6">"Повтор"</string>
+    <string name="aur12_7">"Участники записи"</string>
+    <string name="aur12_8">"Рекомендации"</string>
+    <string name="aur12_9">"Источник воспроизведения"</string>
+    <string name="aur12_10">"Градиент сверху"</string>
+    <string name="aur12_11">"Текст поверх обложки"</string>
+    <string name="aur12_12">"Анимированная обложка"</string>
+    <string name="aur12_13">"Открыть панель"</string>
+    <string name="aur12_14">"Настроить позже"</string>
+    <string name="aur12_15">"Выберите сервис"</string>
+    <string name="aur12_16">"Локальная копия"</string>
+    <string name="aur12_17">"Восстановить"</string>
+    <string name="aur12_18">"Скрывать кнопки Canvas"</string>
+    <string name="aur12_19">"Меню трека"</string>
+    <string name="aur12_20">"Очень высокое"</string>
+    <string name="aur12_21">"Проверка качества…"</string>
+    <string name="aur12_22">"Настройки воспроизведения"</string>
+    <string name="aur12_23">"Фоновое воспроизведение"</string>
+    <string name="aur12_24">"При первом запуске подключаться к последней колонке"</string>
+    <string name="aur12_25">"Предпочитать FLAC, если доступен"</string>
+    <string name="aur12_26">"Полностью загружать AAC перед воспроизведением"</string>
+    <string name="aur12_27">"Выбрать сервисы"</string>
+    <string name="aur12_28">"Загрузка трека"</string>
+    <string name="aur12_29">"Локальная библиотека"</string>
+    <string name="aur12_30">"Результаты поиска"</string>
+    <string name="aur12_31">"Умное перемешивание"</string>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aur12_0">"प्लेयर शैली"</string>
+    <string name="aur12_1">"इंटरफ़ेस शैली"</string>
+    <string name="aur12_2">"प्लेबैक प्राथमिकता"</string>
+    <string name="aur12_3">"बाहरी स्रोत"</string>
+    <string name="aur12_4">"ऑडियो आउटपुट"</string>
+    <string name="aur12_5">"गाने के बोल"</string>
+    <string name="aur12_6">"दोहराएँ"</string>
+    <string name="aur12_7">"एल्बम क्रेडिट"</string>
+    <string name="aur12_8">"सुझाव"</string>
+    <string name="aur12_9">"प्लेबैक स्रोत"</string>
+    <string name="aur12_10">"ऊपरी ग्रेडिएंट"</string>
+    <string name="aur12_11">"कवर पर बोल"</string>
+    <string name="aur12_12">"एनिमेटेड कवर"</string>
+    <string name="aur12_13">"डैशबोर्ड खोलें"</string>
+    <string name="aur12_14">"बाद में सेट करें"</string>
+    <string name="aur12_15">"सेवा चुनें"</string>
+    <string name="aur12_16">"स्थानीय बैकअप"</string>
+    <string name="aur12_17">"बहाल करें"</string>
+    <string name="aur12_18">"Canvas नियंत्रण छिपाएँ"</string>
+    <string name="aur12_19">"गाने का मेन्यू"</string>
+    <string name="aur12_20">"बहुत उच्च"</string>
+    <string name="aur12_21">"गुणवत्ता जाँची जा रही है…"</string>
+    <string name="aur12_22">"प्लेबैक सेटिंग"</string>
+    <string name="aur12_23">"बैकग्राउंड प्लेबैक"</string>
+    <string name="aur12_24">"पहली बार चलाते समय पिछले स्पीकर से जुड़ें"</string>
+    <string name="aur12_25">"उपलब्ध होने पर FLAC को प्राथमिकता दें"</string>
+    <string name="aur12_26">"चलाने से पहले पूरी AAC फ़ाइल लोड करें"</string>
+    <string name="aur12_27">"सेवाएँ चुनें"</string>
+    <string name="aur12_28">"गाना लोड हो रहा है"</string>
+    <string name="aur12_29">"स्थानीय लाइब्रेरी"</string>
+    <string name="aur12_30">"खोज परिणाम"</string>
+    <string name="aur12_31">"स्मार्ट शफ़ल"</string>
+</resources>

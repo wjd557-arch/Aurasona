@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aur12_0">"Gaya pemutar"</string>
+    <string name="aur12_1">"Gaya antarmuka"</string>
+    <string name="aur12_2">"Prioritas pemutaran"</string>
+    <string name="aur12_3">"Sumber eksternal"</string>
+    <string name="aur12_4">"Output audio"</string>
+    <string name="aur12_5">"Lirik"</string>
+    <string name="aur12_6">"Ulangi"</string>
+    <string name="aur12_7">"Kredit album"</string>
+    <string name="aur12_8">"Rekomendasi"</string>
+    <string name="aur12_9">"Sumber pemutaran"</string>
+    <string name="aur12_10">"Gradien atas"</string>
+    <string name="aur12_11">"Lirik di sampul"</string>
+    <string name="aur12_12">"Sampul animasi"</string>
+    <string name="aur12_13">"Buka dasbor"</string>
+    <string name="aur12_14">"Atur nanti"</string>
+    <string name="aur12_15">"Pilih layanan"</string>
+    <string name="aur12_16">"Cadangan lokal"</string>
+    <string name="aur12_17">"Pulihkan"</string>
+    <string name="aur12_18">"Sembunyikan kontrol Canvas"</string>
+    <string name="aur12_19">"Menu lagu"</string>
+    <string name="aur12_20">"Sangat tinggi"</string>
+    <string name="aur12_21">"Memeriksa kualitas…"</string>
+    <string name="aur12_22">"Setelan pemutaran"</string>
+    <string name="aur12_23">"Pemutaran latar belakang"</string>
+    <string name="aur12_24">"Hubungkan ke speaker terakhir saat pemutaran pertama"</string>
+    <string name="aur12_25">"Utamakan FLAC jika tersedia"</string>
+    <string name="aur12_26">"Muat seluruh AAC sebelum diputar"</string>
+    <string name="aur12_27">"Pilih layanan"</string>
+    <string name="aur12_28">"Memuat lagu"</string>
+    <string name="aur12_29">"Koleksi lokal"</string>
+    <string name="aur12_30">"Hasil pencarian"</string>
+    <string name="aur12_31">"Acak pintar"</string>
+</resources>

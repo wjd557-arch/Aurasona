@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aur12_0">"Oynatıcı stili"</string>
+    <string name="aur12_1">"Arayüz stili"</string>
+    <string name="aur12_2">"Çalma önceliği"</string>
+    <string name="aur12_3">"Harici kaynaklar"</string>
+    <string name="aur12_4">"Ses çıkışı"</string>
+    <string name="aur12_5">"Şarkı sözleri"</string>
+    <string name="aur12_6">"Tekrarla"</string>
+    <string name="aur12_7">"Albüm ekibi"</string>
+    <string name="aur12_8">"Öneriler"</string>
+    <string name="aur12_9">"Çalma kaynağı"</string>
+    <string name="aur12_10">"Üst renk geçişi"</string>
+    <string name="aur12_11">"Kapakta şarkı sözleri"</string>
+    <string name="aur12_12">"Hareketli kapak"</string>
+    <string name="aur12_13">"Paneli aç"</string>
+    <string name="aur12_14">"Daha sonra ayarla"</string>
+    <string name="aur12_15">"Hizmet seç"</string>
+    <string name="aur12_16">"Yerel yedek"</string>
+    <string name="aur12_17">"Geri yükle"</string>
+    <string name="aur12_18">"Canvas denetimlerini gizle"</string>
+    <string name="aur12_19">"Şarkı menüsü"</string>
+    <string name="aur12_20">"Çok yüksek"</string>
+    <string name="aur12_21">"Kalite kontrol ediliyor…"</string>
+    <string name="aur12_22">"Çalma ayarları"</string>
+    <string name="aur12_23">"Arka planda çalma"</string>
+    <string name="aur12_24">"İlk çalmada son hoparlöre bağlan"</string>
+    <string name="aur12_25">"Varsa FLAC tercih et"</string>
+    <string name="aur12_26">"Çalmadan önce AAC dosyasını tamamen yükle"</string>
+    <string name="aur12_27">"Hizmetleri seç"</string>
+    <string name="aur12_28">"Şarkı yükleniyor"</string>
+    <string name="aur12_29">"Yerel kitaplık"</string>
+    <string name="aur12_30">"Arama sonuçları"</string>
+    <string name="aur12_31">"Akıllı karıştırma"</string>
+</resources>

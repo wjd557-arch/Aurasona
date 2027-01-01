@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aur12_0">"Stile del lettore"</string>
+    <string name="aur12_1">"Stile interfaccia"</string>
+    <string name="aur12_2">"Priorità di riproduzione"</string>
+    <string name="aur12_3">"Fonti esterne"</string>
+    <string name="aur12_4">"Uscita audio"</string>
+    <string name="aur12_5">"Testo"</string>
+    <string name="aur12_6">"Ripeti"</string>
+    <string name="aur12_7">"Crediti dell’album"</string>
+    <string name="aur12_8">"Consigli"</string>
+    <string name="aur12_9">"Fonte di riproduzione"</string>
+    <string name="aur12_10">"Sfumatura superiore"</string>
+    <string name="aur12_11">"Testo sulla copertina"</string>
+    <string name="aur12_12">"Copertina animata"</string>
+    <string name="aur12_13">"Apri pannello"</string>
+    <string name="aur12_14">"Configura più tardi"</string>
+    <string name="aur12_15">"Scegli un servizio"</string>
+    <string name="aur12_16">"Backup locale"</string>
+    <string name="aur12_17">"Ripristina"</string>
+    <string name="aur12_18">"Nascondi controlli Canvas"</string>
+    <string name="aur12_19">"Menu brano"</string>
+    <string name="aur12_20">"Molto alta"</string>
+    <string name="aur12_21">"Verifica qualità…"</string>
+    <string name="aur12_22">"Impostazioni di riproduzione"</string>
+    <string name="aur12_23">"Riproduzione in background"</string>
+    <string name="aur12_24">"Riconnetti l’ultimo altoparlante al primo ascolto"</string>
+    <string name="aur12_25">"Preferisci FLAC se disponibile"</string>
+    <string name="aur12_26">"Carica tutto il file AAC prima della riproduzione"</string>
+    <string name="aur12_27">"Scegli i servizi"</string>
+    <string name="aur12_28">"Caricamento brano"</string>
+    <string name="aur12_29">"Libreria locale"</string>
+    <string name="aur12_30">"Risultati di ricerca"</string>
+    <string name="aur12_31">"Riproduzione casuale intelligente"</string>
+</resources>

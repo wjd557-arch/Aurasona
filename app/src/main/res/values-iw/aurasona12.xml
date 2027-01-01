@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aur12_0">"סגנון הנגן"</string>
+    <string name="aur12_1">"סגנון הממשק"</string>
+    <string name="aur12_2">"עדיפות השמעה"</string>
+    <string name="aur12_3">"מקורות חיצוניים"</string>
+    <string name="aur12_4">"פלט שמע"</string>
+    <string name="aur12_5">"מילים"</string>
+    <string name="aur12_6">"חזרה"</string>
+    <string name="aur12_7">"קרדיטים לאלבום"</string>
+    <string name="aur12_8">"המלצות"</string>
+    <string name="aur12_9">"מקור השמעה"</string>
+    <string name="aur12_10">"מעבר צבע עליון"</string>
+    <string name="aur12_11">"מילים על העטיפה"</string>
+    <string name="aur12_12">"עטיפה מונפשת"</string>
+    <string name="aur12_13">"פתיחת לוח הבקרה"</string>
+    <string name="aur12_14">"הגדרה מאוחר יותר"</string>
+    <string name="aur12_15">"בחירת שירות"</string>
+    <string name="aur12_16">"גיבוי מקומי"</string>
+    <string name="aur12_17">"שחזור"</string>
+    <string name="aur12_18">"הסתרה אוטומטית של פקדי Canvas"</string>
+    <string name="aur12_19">"תפריט השיר"</string>
+    <string name="aur12_20">"גבוהה מאוד"</string>
+    <string name="aur12_21">"בדיקת איכות…"</string>
+    <string name="aur12_22">"הגדרות השמעה"</string>
+    <string name="aur12_23">"השמעה ברקע"</string>
+    <string name="aur12_24">"חיבור לרמקול האחרון בהפעלה הראשונה"</string>
+    <string name="aur12_25">"העדפת FLAC אם זמין"</string>
+    <string name="aur12_26">"טעינת AAC במלואו לפני ההשמעה"</string>
+    <string name="aur12_27">"בחירת שירותים"</string>
+    <string name="aur12_28">"טוען שיר"</string>
+    <string name="aur12_29">"ספרייה מקומית"</string>
+    <string name="aur12_30">"תוצאות חיפוש"</string>
+    <string name="aur12_31">"ערבוב חכם"</string>
+</resources>

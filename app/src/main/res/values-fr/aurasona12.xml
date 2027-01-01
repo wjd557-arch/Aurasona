@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aur12_0">"Style du lecteur"</string>
+    <string name="aur12_1">"Style de l’interface"</string>
+    <string name="aur12_2">"Priorité de lecture"</string>
+    <string name="aur12_3">"Sources externes"</string>
+    <string name="aur12_4">"Sortie audio"</string>
+    <string name="aur12_5">"Paroles"</string>
+    <string name="aur12_6">"Répéter"</string>
+    <string name="aur12_7">"Crédits de l’album"</string>
+    <string name="aur12_8">"Recommandations"</string>
+    <string name="aur12_9">"Source de lecture"</string>
+    <string name="aur12_10">"Dégradé supérieur"</string>
+    <string name="aur12_11">"Paroles sur la pochette"</string>
+    <string name="aur12_12">"Pochette animée"</string>
+    <string name="aur12_13">"Ouvrir le tableau de bord"</string>
+    <string name="aur12_14">"Configurer plus tard"</string>
+    <string name="aur12_15">"Choisir un service"</string>
+    <string name="aur12_16">"Sauvegarde locale"</string>
+    <string name="aur12_17">"Restaurer"</string>
+    <string name="aur12_18">"Masquer les commandes Canvas"</string>
+    <string name="aur12_19">"Menu du titre"</string>
+    <string name="aur12_20">"Très élevée"</string>
+    <string name="aur12_21">"Vérification de la qualité…"</string>
+    <string name="aur12_22">"Réglages de lecture"</string>
+    <string name="aur12_23">"Lecture en arrière-plan"</string>
+    <string name="aur12_24">"Se reconnecter à la dernière enceinte à la première lecture"</string>
+    <string name="aur12_25">"Privilégier le FLAC si disponible"</string>
+    <string name="aur12_26">"Charger tout le fichier AAC avant la lecture"</string>
+    <string name="aur12_27">"Choisir les services"</string>
+    <string name="aur12_28">"Chargement du titre"</string>
+    <string name="aur12_29">"Bibliothèque locale"</string>
+    <string name="aur12_30">"Résultats de recherche"</string>
+    <string name="aur12_31">"Lecture aléatoire intelligente"</string>
+</resources>
