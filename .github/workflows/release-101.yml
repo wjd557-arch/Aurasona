@@ -1,0 +1,76 @@
+name: Aurasona 1.0.1 release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-101.yml']
+permissions:
+  contents: write
+concurrency: aurasona-release-101
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      TARGET: d94b16a41b214d61a372080d1551a8c9d6df2da0
+    steps:
+      - name: Check signing configuration
+        env: &signing
+          KS: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PW: ${{ secrets.KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PW: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          test -n "$KS" && test -n "$STORE_PW" && test -n "$ALIAS" && test -n "$KEY_PW" || { echo 'Signing configuration incomplete'; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TARGET }}
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;35.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
+          bash gradlew :app:assembleProdRelease -Pandroid.injected.testOnly=false --max-workers=2
+      - name: Sign and verify
+        env: *signing
+        run: |
+          set -euo pipefail
+          umask 077
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KS" | base64 -d > "$key"
+          unset KS
+          d="$ANDROID_HOME/build-tools/35.0.0"
+          mkdir dist
+          for abi in universal arm64-v8a; do
+            file=dist/Aurasona-v1.0.1.apk
+            if [ "$abi" = arm64-v8a ]; then file=dist/Aurasona-v1.0.1_arm64-v8a.apk; fi
+            "$d/apksigner" sign --ks "$key" --ks-key-alias "$ALIAS" --ks-pass env:STORE_PW --key-pass env:KEY_PW --out "$file" app/build/outputs/apk/prod/release/*"$abi"*unsigned.apk
+            "$d/apksigner" verify --print-certs "$file" | grep -F '89643524927d1562b3bf7598cf7031636447f01acc03567f2c12289d2f22ef1c'
+            "$d/aapt" dump badging "$file" > "$RUNNER_TEMP/info"
+            grep -F "name='com.aurasona.music' versionCode='69' versionName='1.0.1'" "$RUNNER_TEMP/info"
+          done
+      - name: Publish verified binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          runtime=Aurasona-Runtime-Sources-2.14.1.zip
+          gh release download v1.0.0 --pattern "$runtime"
+          echo "12928d55306623ceb9ce44f254a4aae91faaa6ce3e50e4a368dbda110e54ec40  $runtime" | sha256sum -c -
+          sha256sum *.apk "$runtime" > SHA256SUMS.txt
+          cat > notes.md <<'END'
+          ## Aurasona v1.0.1
+          - Spotify와 YouTube 사이의 자동 매칭에 실패하면 직접 곡을 검색해 연결할 수 있습니다. 연결은 기기에 저장됩니다.
+          - Soloist 미디어 제어와 믹스 대기열을 개선했습니다.
+          - Spotify 스타일 대기열에 앨범 색상과 재생 제어 버튼을 적용했습니다.
+          - 두 플레이어에서 가사 제공자를 선택할 수 있습니다.
+          
+          For most recent Android phones, choose the arm64-v8a APK. The universal APK supports additional architectures. Soloist requires ARM64.
+          
+          [App source and build scripts](https://github.com/wjd557-arch/Aurasona/tree/v1.0.1) · [Runtime sources](https://github.com/wjd557-arch/Aurasona/releases/download/v1.0.1/Aurasona-Runtime-Sources-2.14.1.zip) · [Third-party notices](https://github.com/wjd557-arch/Aurasona/blob/v1.0.1/THIRD_PARTY_NOTICES.md)
+          END
+          gh release create v1.0.1 *.apk "$runtime" SHA256SUMS.txt --target "$TARGET" --title 'Aurasona v1.0.1' --notes-file notes.md --draft
+          gh release edit v1.0.1 --draft=false --latest
