@@ -61,10 +61,20 @@ internal object SpotifyDeck {
         val ms = position.coerceIn(0L, clock.value.duration.coerceAtLeast(0L))
         NativeMusic.command("seek",ms)
     }
+    private var activePlaylist:String?=null
     val plan = MutableStateFlow<List<Song>>(emptyList())
     val cursor=MutableStateFlow(-1)
     val current = MutableStateFlow<Song?>(null)
     fun observeTrack(song:Song) {
+        val old = cursor.value
+        val rows = plan.value
+        if (loading.value.isBlank() && rows.size > 1 && old == rows.lastIndex &&
+            current.value?.videoId == rows[old].videoId && song.videoId != rows[old].videoId &&
+            !NativeMusic.shuffle.value && NativeMusic.repeatMode.value == "off" &&
+            !com.music.bitchord.data.settings.AppSettings.autoplay.value &&
+            rows.none { it.videoId == song.videoId }) {
+            NativeMusic.command("pause")
+        }
         if(loading.value.isBlank() && current.value?.videoId!=song.videoId) {
             cursor.value=soloPosition(plan.value.map { it.videoId },cursor.value,song.videoId)
         }
@@ -98,6 +108,7 @@ internal object SpotifyDeck {
         NativeMusic.standby174(ownsPlayback)
         current.value=null
         clock.value=Clock()
+        activePlaylist=null
         plan.value=emptyList()
         cursor.value=-1
         playing.value=false
@@ -115,6 +126,7 @@ internal object SpotifyDeck {
         job?.cancel()
         NativeMusic.close()
         clock.value = Clock()
+        activePlaylist=null
         plan.value = emptyList()
         cursor.value=-1
         current.value = null
@@ -134,10 +146,6 @@ internal object SpotifyDeck {
 
     // A cold receiver can start a context without ever publishing its queue.
     fun startHomeMix21(ctx:Context,id:String,pauseLocal:()->Unit) {
-        if((current.value!=null && plan.value.isNotEmpty()) || NativeMusic.shuffle.value) {
-            start(ctx,emptyList(),0,playlist=id,pauseLocal=pauseLocal)
-            return
-        }
         val previous=job
         previous?.cancel()
         job=scope.launch(start=CoroutineStart.LAZY) {
@@ -151,8 +159,9 @@ internal object SpotifyDeck {
                 ensureActive()
                 if(DlnaOutput.state.value.active || !ConnectAuth.signed.value || !DirectCatalog.enabled.value) return@launch
                 job=null
-                if(rows.size>1 && !NativeMusic.shuffle.value) start(ctx,rows,0,pauseLocal=pauseLocal)
-                else start(ctx,emptyList(),0,playlist=id,pauseLocal=pauseLocal)
+                // Keep the Spotify context. Enqueuing each track manually leaves priority
+                // items ahead of the next playlist even after a context switch.
+                start(ctx,rows,0,playlist=id,pauseLocal=pauseLocal)
             } finally {
                 if(job===currentCoroutineContext()[Job]) loading.value=""
             }
@@ -163,6 +172,11 @@ internal object SpotifyDeck {
     fun start(ctx: Context, songs: List<Song>, index: Int, playlist: String? = null,
               first: Song? = null, pauseLocal: () -> Unit) {
         if(index !in songs.indices && playlist==null) return
+        val contextId=activePlaylist
+        if(playlist==null && contextId!=null && songs===plan.value && !NativeMusic.shuffle.value) {
+            startPlan20(ctx,songs,index,contextId,first,pauseLocal)
+            return
+        }
         if (playlist != null || songs.size < 2 || albumOrders.containsKey(songs.map { it.videoId })) {
             startPlan20(ctx,songs,index,playlist,first,pauseLocal)
             return
@@ -193,7 +207,7 @@ internal object SpotifyDeck {
             return
         }
         val lookup = first != null && songs.drop(index).any { !it.videoId.startsWith(DIRECT) }
-        val queue = if (lookup) listOf("spotify:track:" + requireNotNull(first).videoId.removePrefix(DIRECT))
+        val queue = if(playlist!=null) songs.map { "spotify:track:"+it.videoId.removePrefix(DIRECT) } else if (lookup) listOf("spotify:track:" + requireNotNull(first).videoId.removePrefix(DIRECT))
             else songs.drop(index).chunked(50).flatMap { part ->
                 connectQueue(part.map { if(it.videoId.startsWith(DIRECT)) it.videoId.removePrefix(DIRECT) else "" },0)
             }
@@ -213,15 +227,18 @@ internal object SpotifyDeck {
                 var webList=false
                 val started = withTimeoutOrNull(90000L) {
                     val album=if(!lookup && playlist==null) albumOrders[songs.map { it.videoId }] else null
-                    webList=NativeMusic.start(ctx.applicationContext, queue, playlist,album,index)
+                    webList=NativeMusic.start(ctx.applicationContext, queue, playlist,album,index,playlist!=null && songs===plan.value)
                     true
                 }
                 if (started != true) throw ConnectError(com.music.bitchord.auraText12(com.music.bitchord.R.string.aur12_102))
                 ensureActive()
                 loading.value = ""
                 buffering.value = false
-                cursor.value=if(playlist==null) index else -1
-                plan.value = if (playlist == null) entries176(songs.mapIndexed { n,s ->
+                val actualIndex = if(playlist==null) index else
+                    soloPosition(songs.map { it.videoId },index,current.value?.videoId)
+                activePlaylist=playlist
+                cursor.value=actualIndex
+                plan.value = if (actualIndex >= 0) entries176(songs.mapIndexed { n,s ->
                     if(n==index && first!=null) first.copy(queueEntryId=s.queueEntryId) else s
                 }) else emptyList()
                 NativeMusic.refreshQueue()

@@ -6,6 +6,24 @@ import org.junit.Test
 import com.music.bitchord.playback.officialStationTrack176
 
 class SpotifyRouteTest {
+    @Test fun switchingMixRejectsThePreviousTrackEvenIfAudioIsStillArriving() {
+        val mixes=(0 until 6).map { n -> List(50) { i -> "spotify:track:mix${n}track$i" } }
+        mixes.forEachIndexed { i,uris ->
+            val current="aurasp:mix${i}track2"
+            val previous="aurasp:mix${(i+5)%6}track2"
+            assertTrue(com.music.bitchord.ui.screens.matchesMixTrack(uris,current))
+            assertFalse(com.music.bitchord.ui.screens.matchesMixTrack(uris,previous))
+            assertFalse(com.music.bitchord.ui.screens.matchesMixTrack(uris,null))
+        }
+    }
+    @Test fun mixSnapshotUsesTheNewListAndCurrentPosition() {
+        fun track(id:String)=com.music.bitchord.data.model.Song("aurasp:$id",id,"Artist",null)
+        val fresh=listOf(track("a"),track("b"),track("c"))
+        val (rows,position)=com.music.bitchord.ui.screens.queueSnapshot23(fresh[1],fresh,0,listOf(track("old")))
+        assertEquals(1,position)
+        assertEquals(fresh,rows)
+    }
+
     @Test fun loginNavigation1763(){
         fun allowed(host:String,main:Boolean,path:String)=com.music.bitchord.ui.screens.allowed1763("https",host,main,path)
         assertTrue(allowed("accounts.spotify.com",true,"/login"))

@@ -697,7 +697,7 @@ internal object AuraCatalog {
 
 
 @Composable
-internal fun SourceDialog173(now:String,close:()->Unit,choose:(String)->Unit) {
+internal fun SourceDialog173(trackId:String,now:String,close:()->Unit,choose:(String)->Unit) {
     val colors=MaterialTheme.colorScheme
     val sources=SourceRegistry.activeForPlayback().distinctBy{it.configId}
     val signed by ConnectAuth.signed.collectAsState()
@@ -752,6 +752,12 @@ internal fun SourceDialog173(now:String,close:()->Unit,choose:(String)->Unit) {
                     Text(ctx.getString(com.music.bitchord.R.string.aura13_current) + "  ·  " + displayNow,
                         Modifier.padding(start = 4.dp, bottom = 10.dp), color = colors.primary,
                         style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                val ytKey=if(trackId.startsWith(DIRECT)) AppSettings.manualSpotify("sp:"+trackId.removePrefix(DIRECT)) else trackId
+                if(ytKey!=null && AppSettings.manualSpotify(ytKey)!=null) {
+                    TextButton(onClick={AppSettings.linkSpotify(ytKey,null);close()}) {
+                        Text(if(ctx.resources.configuration.locales[0].language=="ko") "이 곡의 직접 연결 해제" else "Unlink this recording")
+                    }
                 }
                 ordered.forEach { (key, label) ->
                     val active = key == currentKey
@@ -900,6 +906,60 @@ internal fun library17701(
                     likedSongs=source.likedSongs.distinctBy { it.videoId },
                     librarySongs=source.librarySongs.distinctBy { it.videoId }))
             }
+        }
+    }
+}
+
+@Composable
+internal fun ManualTrackSheet(song:Song, spotify:Boolean, close:()->Unit, pick:(Song)->Unit) {
+    val service=if(spotify) "Spotify" else "YouTube"
+    val ko=androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language=="ko"
+    var query by remember { mutableStateOf(song.title+" "+song.artist.substringBefore(",")) }
+    var request by remember { mutableIntStateOf(0) }
+    var busy by remember { mutableStateOf(false) }
+    var matches by remember { mutableStateOf(emptyList<Song>()) }
+    LaunchedEffect(request) {
+        if(request==0) return@LaunchedEffect
+        busy=true
+        val term=query.trim()
+        matches=if(spotify) AuraCatalog.search(term) else AuraCatalog.youtube(term)
+        busy=false
+    }
+    androidx.compose.ui.window.Dialog(onDismissRequest=close) {
+        val shape=RoundedCornerShape(30.dp)
+        Column(Modifier.fillMaxWidth().imePadding().heightIn(max=550.dp).clip(shape)
+            .background(Brush.linearGradient(listOf(Color(0xf0464755),Color(0xf51c1e28),Color(0xef293038))))
+            .border(1.dp,Color.White.copy(alpha=.26f),shape).padding(20.dp),
+            verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            Text(if(ko)"자동으로 같은 곡을 찾지 못했어요" else "No automatic match",color=Color.White,style=MaterialTheme.typography.titleMedium)
+            Text(song.title+" · "+song.artist,color=Color.LightGray,maxLines=2)
+            if(request>0) {
+                OutlinedTextField(query,{query=it},singleLine=true,modifier=Modifier.fillMaxWidth(),
+                    shape=RoundedCornerShape(18.dp),colors=OutlinedTextFieldDefaults.colors(
+                        focusedTextColor=Color.White,unfocusedTextColor=Color.White,focusedBorderColor=Color.White,unfocusedBorderColor=Color.Gray))
+            }
+            Button(onClick={request++},enabled=!busy && query.isNotBlank(),modifier=Modifier.fillMaxWidth()) {
+                Text(if(ko)"${service}에서 직접 찾기" else "Find on $service")
+            }
+            if(busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            else if(request>0) {
+                Text(if(matches.isEmpty()) (if(ko)"검색 결과가 없어요. 검색어를 바꿔 보세요." else "No results. Try another search.")
+                    else if(ko)"곡을 선택하면 두 소스가 연결돼요." else "Select a recording to remember this link.",color=Color.LightGray,style=MaterialTheme.typography.bodySmall)
+                LazyColumn(Modifier.weight(1f,fill=false)) {
+                    items(matches.size) { i ->
+                        val hit=matches[i]
+                        Row(Modifier.fillMaxWidth().clickable {pick(hit)}.padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                            AsyncImage(hit.thumbnailUrl,null,Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)),contentScale=ContentScale.Crop)
+                            Column(Modifier.weight(1f).padding(horizontal=9.dp)) {
+                                Text(hit.title,color=Color.White,maxLines=2,overflow=TextOverflow.Ellipsis)
+                                Text(listOfNotNull(hit.artist,hit.albumName).joinToString(" · "),color=Color.LightGray,style=MaterialTheme.typography.bodySmall,maxLines=2)
+                            }
+                            Text(hit.durationText.orEmpty(),color=Color.LightGray)
+                        }
+                    }
+                }
+            }
+            TextButton(onClick=close,modifier=Modifier.align(Alignment.End)){ Text(if(ko)"닫기" else "Close",color=Color.White) }
         }
     }
 }

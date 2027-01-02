@@ -104,7 +104,7 @@ kotlin {
 
 android {
     namespace = "com.music.bitchord.sharedui"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 0 } }
     defaultConfig {
         minSdk = 26
     }

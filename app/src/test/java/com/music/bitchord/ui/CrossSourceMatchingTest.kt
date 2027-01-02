@@ -14,6 +14,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CrossSourceMatchingTest {
+    @Test fun multilingualCreditsAndShortTitles() {
+        for((title,artist,credit) in listOf(Triple("Blue","강다니엘","KANGDANIEL"),
+            Triple("GO","블랙핑크","BLACKPINK"),Triple("Go","ADELA","ADÉLA"),
+            Triple("Like That","Kid Capri","Kid Capri, JAŸ-Z"))) {
+            val yt=song("yt",title,artist,"3:18",null)
+            val sp=song("sp",title,credit,"3:17",null)
+            assertTrue(rankRecording(yt,sp,artist,title)>=65)
+            assertTrue(rankRecording(yt,sp.copy(title=title+" (Instrumental)"),artist,title)<0)
+        }
+    }
+
     private fun song(
         id: String,
         title: String,

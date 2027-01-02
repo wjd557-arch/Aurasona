@@ -559,6 +559,12 @@ internal fun LyricsStatusWithChange(
         modifier = modifier.additiveChrome(LocalPlayerChrome.current),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (onStatusClick != null) {
+            androidx.compose.material3.TextButton(onClick = onStatusClick) {
+                Text(stringResource(Res.string.choose_lyrics_provider), color = Color.White,
+                    style = MaterialTheme.typography.labelMedium, maxLines = 1)
+            }
+        }
         Text(
             text = status,
             style = MaterialTheme.typography.titleMedium,
