@@ -533,7 +533,7 @@ object AppSettings {
      * The "Best Part" button on the player's artwork, which skips to the part of
      * the song listeners replay most. On unless turned off.
      */
-    val showBestPart = MutableStateFlow(true)
+    val showBestPart = MutableStateFlow(false)
 
     /** Show the output / Listen Together pill under the player's transport. */
     val showListenTogetherButton = MutableStateFlow(false)
@@ -610,13 +610,13 @@ object AppSettings {
     /** Draws the BitChord mark at the top of a shared lyrics card. */
     val lyricsCardLogo = MutableStateFlow(true)
 
-    val showQueueHistory = MutableStateFlow(false)
+    val showQueueHistory = MutableStateFlow(true)
 
     /** Swiping a song row plays it next instead of adding it to the end of the queue. */
     val swipeToPlayNext = MutableStateFlow(false)
 
     /** Once a song has been suggested or played this session, AutoPlay won't offer it again. */
-    val dontRepeatSuggestions = MutableStateFlow(false)
+    val dontRepeatSuggestions = MutableStateFlow(true)
     val recommendationFilter = MutableStateFlow(RecommendationFilter.STRICT)
 
     /**
@@ -1335,7 +1335,7 @@ object AppSettings {
         shuffleEnabled.value = prefs.getBoolean(KEY_SHUFFLE_ENABLED, false)
         repeatMode.value = prefs.getInt(KEY_REPEAT_MODE, Player.REPEAT_MODE_OFF)
         showNerdStats.value = prefs.getBoolean(KEY_NERD_STATS, false)
-        showBestPart.value = prefs.getBoolean(KEY_BEST_PART, true)
+        showBestPart.value = prefs.getBoolean(KEY_BEST_PART, false)
         showListenTogetherButton.value = prefs.getBoolean(KEY_LISTEN_TOGETHER_BUTTON, false)
         keepScreenOn.value = prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)
         keepAppAwake13.value = prefs.getBoolean("keep_app_awake_13", false)
@@ -1360,9 +1360,9 @@ object AppSettings {
         hideSongStatus.value = prefs.getBoolean(KEY_HIDE_SONG_STATUS, false)
         hideLyricsPreview.value = prefs.getBoolean(KEY_HIDE_LYRICS_PREVIEW, false)
         lyricsCardLogo.value = prefs.getBoolean(KEY_LYRICS_CARD_LOGO, true)
-        showQueueHistory.value = prefs.getBoolean(KEY_SHOW_QUEUE_HISTORY, false)
+        showQueueHistory.value = prefs.getBoolean(KEY_SHOW_QUEUE_HISTORY, true)
         swipeToPlayNext.value = prefs.getBoolean(KEY_SWIPE_TO_PLAY_NEXT, false)
-        dontRepeatSuggestions.value = prefs.getBoolean(KEY_DONT_REPEAT_SUGGESTIONS, false)
+        dontRepeatSuggestions.value = prefs.getBoolean(KEY_DONT_REPEAT_SUGGESTIONS, true)
         recommendationFilter.value = RecommendationFilter.restore(
             prefs.getString(KEY_RECOMMENDATION_FILTER,
                 if(prefs.contains(KEY_GROUP_SONG_VERSIONS) || prefs.contains(KEY_EXCLUDE_LIVE_VERSIONS)) null else RecommendationFilter.STRICT.name),
@@ -2326,7 +2326,23 @@ object AppSettings {
         prefs.edit().putString(KEY_LASTFM_ENDPOINT, value).apply()
     }
 
+    internal fun manualSpotify(key:String) = prefs.getString("manual.spotify.$key",null)
+    internal fun linkSpotify(key:String, track:String?) {
+        val old=manualSpotify(key) ?: mappedTrack(key)
+        val edit=prefs.edit().remove("manual.spotify.$key")
+            .remove("aurasona.track.v176.yt.$key").remove("aurasona.track.v175.$key")
+        if(old!=null && prefs.getString("aurasona.track.v176.sp.$old",null)==key)
+            edit.remove("aurasona.track.v176.sp.$old")
+        if(old!=null && manualSpotify("sp:$old")==key) edit.remove("manual.spotify.sp:$old")
+        if(track!=null) {
+            manualSpotify("sp:$track")?.let { edit.remove("manual.spotify.$it") }
+            edit.putString("manual.spotify.$key",track).putString("manual.spotify.sp:$track",key)
+        }
+        edit.apply()
+        if(track!=null) mappedTrack(key,track)
+    }
     internal fun mappedTrack(key: String, id: String? = null): String? {
+        if(id==null) manualSpotify(key)?.let { return it }
         val spotifyKey = key.removePrefix("sp:")
         val isSpotifyKey = spotifyKey != key
         val isYoutubeKey = !isSpotifyKey && key.matches(Regex("[A-Za-z0-9_-]{11}"))

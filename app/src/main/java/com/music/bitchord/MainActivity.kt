@@ -511,8 +511,8 @@ class MainActivity : AppCompatActivity() {
                 val useSpotifyMark by DirectCatalog.enabled.collectAsStateWithLifecycle()
                 val linkedSpotifyMark by ConnectAuth.signed.collectAsStateWithLifecycle()
                 CompositionLocalProvider(
-                    com.music.bitchord.ui.player.LocalSourceDialog173 provides { now,close,pick ->
-                        com.music.bitchord.ui.screens.SourceDialog173(now,close,pick)
+                    com.music.bitchord.ui.player.LocalSourceDialog173 provides { trackId,now,close,pick ->
+                        com.music.bitchord.ui.screens.SourceDialog173(trackId,now,close,pick)
                     },
                     com.music.bitchord.ui.screens.LocalSpotifyPickMark provides (useSpotifyMark && linkedSpotifyMark),
                     androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface,
@@ -3073,6 +3073,19 @@ private fun AurasonaApp(
         finally { output22.match22.compareAndSet(request,null) }
     }
     val switching173=rememberSwitch173(playerSong?.videoId,classic)
+    var manualSource by remember(playerSong?.videoId) { mutableStateOf<String?>(null) }
+    val targetService=manualSource
+    if(targetService!=null && playerSong!=null) {
+        com.music.bitchord.ui.screens.ManualTrackSheet(playerSong,targetService=="sp:solo",{manualSource=null}) { hit ->
+            manualSource=null
+            val remote=playerSong.videoId.startsWith(DIRECT)
+            val yt=if(remote) hit.videoId else playerSong.videoId
+            val sp=(if(remote) playerSong.videoId else hit.videoId).removePrefix(DIRECT)
+            AppSettings.linkSpotify(yt,sp)
+            com.music.bitchord.data.canvas.CanvasRepository.linkIdentity(playerSong,hit)
+            com.music.bitchord.ui.player.sourceSwitch173.value=playerSong.videoId to targetService
+        }
+    }
     val request173 by com.music.bitchord.ui.player.sourceSwitch173.collectAsStateWithLifecycle()
     LaunchedEffect(request173) {
         val (id,key)=request173 ?: return@LaunchedEffect
@@ -3145,7 +3158,9 @@ private fun AurasonaApp(
                 }
                 if((active as? androidx.media3.session.MediaController)?.isConnected==false || originalOutput22!=mixOutput21() || serial!=switching173.switchSerial || ticket!=playRequestGeneration || (if(remote) SpotifyDeck.current.value?.videoId else active.currentMediaItem?.mediaId)!=id) return@launch
                 if(found==null) {
-                    Toast.makeText(context,com.music.bitchord.auraText12(com.music.bitchord.R.string.aur12_69),Toast.LENGTH_SHORT).show()
+                    if(toSolo || (remote && SourceRegistry.activeForPlayback().any { it.configId==key && it.kind==SourceKind.YOUTUBE }))
+                        manualSource=key
+                    else Toast.makeText(context,com.music.bitchord.auraText12(com.music.bitchord.R.string.aur12_69),Toast.LENGTH_SHORT).show()
                     return@launch
                 }
                 if(remote) {
@@ -3230,6 +3245,20 @@ private fun AurasonaApp(
 
     // The player's whole parameter list, kept apart from the sheet that
     // mounts it so the sheet's own setup reads on its own.
+    val queueMixButton: @Composable (Modifier) -> Unit = { pillModifier ->
+                val autoMix by AppSettings.smartFadeEnabled.collectAsStateWithLifecycle()
+                val bitPerfectReady by BitPerfectOutput.ready.collectAsStateWithLifecycle()
+                QueueAutoMixPill(
+                    checked = autoMix,
+                    enabled = !bitPerfectReady,
+                    onToggle = {
+                        if (!BitPerfectOutput.ready.value) {
+                            AppSettings.setSmartFadeEnabled(!AppSettings.smartFadeEnabled.value)
+                        }
+                    },
+                    modifier = pillModifier,
+                )
+            }
     val nowPlaying: @Composable (Song) -> Unit = { song ->
         val direct = song.videoId.startsWith(DIRECT)
         val effectiveSong = optimisticVersionSong?.takeIf {
@@ -3371,22 +3400,12 @@ private fun AurasonaApp(
             onToggleAutoplay = {
                 // PlaybackService owns the setting and queue extension so
                 // this path and the notification use exactly one loader.
-                if (!direct && !refusedByHost()) controller?.toggleAutoplay()
+                if (!refusedByHost()) {
+                    if(direct) AppSettings.setAutoplay(!AppSettings.autoplay.value)
+                    else controller?.toggleAutoplay()
+                }
             },
-            queueAutoMixControl = { pillModifier ->
-                val autoMix by AppSettings.smartFadeEnabled.collectAsStateWithLifecycle()
-                val bitPerfectReady by BitPerfectOutput.ready.collectAsStateWithLifecycle()
-                QueueAutoMixPill(
-                    checked = autoMix,
-                    enabled = !bitPerfectReady,
-                    onToggle = {
-                        if (!BitPerfectOutput.ready.value) {
-                            AppSettings.setSmartFadeEnabled(!AppSettings.smartFadeEnabled.value)
-                        }
-                    },
-                    modifier = pillModifier,
-                )
-            },
+            queueAutoMixControl = queueMixButton,
             onJumpTo = { index ->
                 if(direct && index in soloPlan.indices && !refusedByHost()) {
                     soloPick176(soloPlan,index)
@@ -4251,8 +4270,7 @@ private fun AurasonaApp(
                                                         playRequestGeneration++
                                                         routeJob?.cancel()
                                                         findingTrack=false
-                                                        if(isMix21) SpotifyDeck.startHomeMix21(context,id) { controller?.pause() }
-                                                        else SpotifyDeck.start(context, emptyList(), 0, playlist = id) { controller?.pause() }
+                                                        SpotifyDeck.startHomeMix21(context,id) { controller?.pause() }
                                                     }
                                                 } else {
                                                     openContext176=com.music.bitchord.ui.screens.AuraEntry(kind, id, item.title, item.subtitle.orEmpty(), item.thumbnailUrl)
@@ -5753,7 +5771,7 @@ private fun AurasonaApp(
                 songActions=playerSong
             }, {
                 if(switching173.qualityPicker==playerSong.videoId) {
-                    com.music.bitchord.ui.screens.SourceDialog173(
+                    com.music.bitchord.ui.screens.SourceDialog173(playerSong.videoId,
                         if(playerSong.videoId.startsWith(DIRECT)) "Spotify · Soloist" else NerdStats.sourceFor(playerSong.videoId).orEmpty(),
                         {switching173.qualityPicker=null}) { picked ->
                         switching173.qualityPicker=null
@@ -5785,6 +5803,16 @@ private fun AurasonaApp(
             }, playerSong,
                 if (originalSong != null) originalPlaying else player.isPlaying, displayDuration,
                 if (originalSong != null) remotePosition else player.position,
+                pickLyrics = { close ->
+                    com.music.bitchord.ui.player.LyricsProviderSheet(hazeState,lyricsSource,lyricsProviderStates,viewModel::selectLyricsProvider,close)
+                },
+                queueMixButton = queueMixButton,
+                toggleAuto = {
+                    if (!refusedByHost()) {
+                        if(originalSong!=null) AppSettings.setAutoplay(!AppSettings.autoplay.value)
+                        else controller?.toggleAutoplay()
+                    }
+                },
                 lyrics = lyrics, liked = likeStatusOf(playerSong) == LikeStatus.LIKE,
                 onLike = { toggleLikeOf(playerSong) }, localShuffle = shuffleEnabled, localRepeat = player.repeatMode,
                 queue = player.queue.drop((player.queueIndex + 1).coerceAtLeast(0)), localSnapshot175=player.queue,localIndex175=player.queueIndex,

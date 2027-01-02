@@ -117,7 +117,8 @@ internal fun AuraStyle(glass: Boolean, supported: Boolean, canvasLogin: () -> Un
 internal fun OriginalPlayer(openActions:()->Unit, actionLayer:@Composable ()->Unit, playerSurface:Modifier, jump:(Int,List<Song>?)->Unit, history:List<Song>, together:()->Unit, waitLabel: String, mixes: List<String>, playMix: (Int) -> Unit, song: Song, playing: Boolean, duration: Long, position: com.music.bitchord.playback.PlaybackPosition,
                             liked: Boolean, onLike: () -> Unit, localShuffle: Boolean, localRepeat: Int, queue: List<Song>, localSnapshot175: List<Song>, localIndex175:Int,
                             lyrics: List<com.music.bitchord.data.lyrics.LyricLine>?,
-                            command: (String) -> Unit, seek: (Long) -> Unit, dismiss: () -> Unit, dock17673: Dock17673?) {
+                            pickLyrics: @Composable (() -> Unit) -> Unit, queueMixButton: @Composable (Modifier) -> Unit,
+                            toggleAuto: () -> Unit, command: (String) -> Unit, seek: (Long) -> Unit, dismiss: () -> Unit, dock17673: Dock17673?) {
     val direct = song.videoId.startsWith(DIRECT)
     val movie176=com.music.bitchord.ui.player.auraVideoEnabled176(song)
     var full176 by remember(song.videoId,movie176) { mutableStateOf(false) }
@@ -158,6 +159,12 @@ internal fun OriginalPlayer(openActions:()->Unit, actionLayer:@Composable ()->Un
     val stats by AppSettings.showNerdStats.collectAsState()
     
     var qualityMenu by remember { mutableStateOf(false) }
+    var providers by remember(song.videoId) { mutableStateOf(false) }
+    val sourceButton: @Composable () -> Unit = {
+        TextButton(onClick={ providers=true },modifier=Modifier.background(colors.onSurface.copy(alpha=.09f),RoundedCornerShape(24.dp))) {
+            Text(com.music.bitchord.auraText12(com.music.bitchord.R.string.lyrics_sources),color=colors.onSurface)
+        }
+    }
     var showQueue by remember { mutableStateOf(false) }
     var expanded by remember(song.videoId) { mutableStateOf(false) }
     val glass = LocalLiquidGlassEnabled.current
@@ -333,6 +340,7 @@ internal fun OriginalPlayer(openActions:()->Unit, actionLayer:@Composable ()->Un
                     if(!direct) com.music.bitchord.ui.player.AuraTrackDetails(song,position,seek)
                     if (showQueue) {
                         LaunchedEffect(direct,song.videoId){ if(direct) NativeMusic.refreshQueue() }
+                        val colors=darkColorScheme(primary=accent)
                         val cursor by SpotifyDeck.cursor.collectAsState()
                         val at=soloPosition(planned.map { it.videoId },cursor,song.videoId)
                         val future=if(!direct) queue else if(at>=0) planned.drop(at+1) else emptyList()
@@ -344,10 +352,15 @@ internal fun OriginalPlayer(openActions:()->Unit, actionLayer:@Composable ()->Un
                         androidx.compose.ui.window.Dialog(onDismissRequest={showQueue=false},
                             properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)) {
                             Box(Modifier.fillMaxSize().clickable {showQueue=false},contentAlignment=Alignment.BottomCenter) {
-                                Column(Modifier.widthIn(max=600.dp).fillMaxWidth().fillMaxHeight(.81f)
-                                    .clip(RoundedCornerShape(topStart=30.dp,topEnd=30.dp)).background(wash)
-                                    .background(colors.surface.copy(alpha=if(glass) .78f else 1f)).border(1.dp,colors.onSurface.copy(alpha=.12f),RoundedCornerShape(topStart=30.dp,topEnd=30.dp)).clickable(interactionSource=remember{androidx.compose.foundation.interaction.MutableInteractionSource()},indication=null){}
-                                    .navigationBarsPadding().padding(horizontal=18.dp,vertical=12.dp)) {
+                                val rim=RoundedCornerShape(34.dp)
+                                Box(Modifier.padding(horizontal=10.dp).navigationBarsPadding().padding(bottom=8.dp)
+                                    .widthIn(max=600.dp).fillMaxWidth().fillMaxHeight(.82f).clip(rim)
+                                    .background(Color(0xff171925)).clickable(interactionSource=remember{androidx.compose.foundation.interaction.MutableInteractionSource()},indication=null){}) {
+                                    AsyncImage(song.thumbnailUrl,null,Modifier.matchParentSize().graphicsLayer {scaleX=1.25f;scaleY=1.25f}.blur(52.dp),contentScale=androidx.compose.ui.layout.ContentScale.Crop)
+                                    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x99292b38),Color(0xc212141d),Color(0xe010121b))))
+                                        .background(Brush.linearGradient(listOf(Color(0x23ffffff),Color.Transparent,seekTint.copy(alpha=.14f))))
+                                        .border(1.dp,Brush.linearGradient(listOf(Color(0x88ffffff),Color(0x12ffffff),Color(0x42ffffff))),rim)
+                                        .padding(horizontal=16.dp,vertical=12.dp)) {
                                     Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp,4.dp).background(colors.onSurface.copy(alpha=.32f),RoundedCornerShape(2.dp)))
                                     Row(verticalAlignment=Alignment.CenterVertically){
                                         Column(Modifier.weight(1f)) {
@@ -356,7 +369,11 @@ internal fun OriginalPlayer(openActions:()->Unit, actionLayer:@Composable ()->Un
                                         }
                                         IconButton({showQueue=false}){Icon(Icons.Rounded.Close,com.music.bitchord.auraText12(com.music.bitchord.R.string.close),tint=colors.onSurface)}
                                     }
-                                    androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth(),
+                                    val auto by AppSettings.autoplay.collectAsState()
+                                    val queueState=androidx.compose.foundation.lazy.rememberLazyListState()
+                                    val offset=if(showHistory && past.isNotEmpty()) past.size+1 else 0
+                                    LaunchedEffect(song.videoId,offset) { queueState.scrollToItem(offset) }
+                                    androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().weight(1f),state=queueState,
                                         contentPadding=PaddingValues(top=6.dp,bottom=20.dp),
                                         verticalArrangement=Arrangement.spacedBy(4.dp)) {
                                         if(showHistory && past.isNotEmpty()) {
@@ -380,7 +397,7 @@ internal fun OriginalPlayer(openActions:()->Unit, actionLayer:@Composable ()->Un
                                             val track by produceState(entry,entry.videoId,entry.thumbnailUrl) { if(direct) value=NativeMusic.queueArt(entry) }
                                             val name=track.title
                                             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                                                .background(if(i==0) colors.primary.copy(alpha=.19f) else colors.onSurface.copy(alpha=.055f))
+                                                .background(if(i==0) accent.copy(alpha=.16f) else Color.Transparent)
                                                 .clickable(enabled=i>0) {
                                                     if(direct && !remoteShuffle && at>=0 && future.isNotEmpty()) jump(at+i,planned)
                                                     else if(direct) jump(past.size+i,past+song+list)
@@ -392,11 +409,13 @@ internal fun OriginalPlayer(openActions:()->Unit, actionLayer:@Composable ()->Un
                                                     else Text("♪",color=colors.onSurface)
                                                 }
                                                 Column(Modifier.weight(1f).padding(start=12.dp)){
-                                                    Text(name,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis,color=if(i==0) colors.primary else colors.onSurface,style=MaterialTheme.typography.titleMedium,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold)
+                                                    Text(name,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis,color=if(i==0) Color(0xff35ce89) else colors.onSurface,style=MaterialTheme.typography.titleMedium,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold)
                                                     Text(track.artist,style=MaterialTheme.typography.bodyMedium,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis,color=colors.onSurface.copy(alpha=.72f))
                                                 }
                                                 if(i==0) {
-                                                    Icon(if(playing) Icons.Rounded.Equalizer else Icons.Rounded.Pause,null,tint=colors.primary)
+                                                    IconButton({command("togglePlay")}) {
+                                                        Icon(if(playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,if(playing)"Pause" else "Play",tint=colors.onSurface)
+                                                    }
                                                 } else {
                                                     Text(i.toString().padStart(2,'0'),Modifier.padding(horizontal=8.dp),style=MaterialTheme.typography.labelMedium,color=colors.onSurfaceVariant)
                                                 }
@@ -404,13 +423,22 @@ internal fun OriginalPlayer(openActions:()->Unit, actionLayer:@Composable ()->Un
                                             if(i==0) Text(if(titles.isEmpty()) (if(ko175)"다음 곡 없음" else "End of queue") else (if(ko175)"다음 재생 · " else "Up next · ")+titles.size,Modifier.padding(vertical=12.dp),style=MaterialTheme.typography.labelLarge,color=colors.onSurfaceVariant)
                                         }
                                     }
+                                    Column(Modifier.fillMaxWidth().background(Color.White.copy(alpha=.09f),RoundedCornerShape(24.dp)).border(1.dp,Color.White.copy(alpha=.18f),RoundedCornerShape(24.dp)).padding(9.dp)) {
+                                        com.music.bitchord.ui.player.QueuePlaybackControls(
+                                            shuffled, if(!direct) localRepeat else when(remoteRepeat) { "track"->1; "context"->2; else->0 },
+                                            auto,{command("shuffle")},{command("repeat")},toggleAuto,queueMixButton)
+                                        Text(if(ko175) "자동재생  "+(if(auto)"켜짐" else "꺼짐") else "Autoplay  "+(if(auto)"On" else "Off"),
+                                            Modifier.align(Alignment.CenterHorizontally),style=MaterialTheme.typography.labelMedium,color=if(auto) accent else Color.White)
+                                    }
                                 }
                             }
                         }
                     }
+                    }
                     Column(panel, verticalArrangement=Arrangement.spacedBy(12.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
                             Text(com.music.bitchord.auraText12(com.music.bitchord.R.string.aur12_5), Modifier.weight(1f), style=MaterialTheme.typography.titleLarge)
+                            sourceButton()
                             IconButton({ expanded = !expanded }) { Icon(if (expanded) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen, com.music.bitchord.auraText12(com.music.bitchord.R.string.aur12_42)) }
                         }
                         Box(Modifier.fillMaxWidth().height(300.dp)) {
@@ -465,7 +493,10 @@ internal fun OriginalPlayer(openActions:()->Unit, actionLayer:@Composable ()->Un
             }
             }
             actionLayer()
-            if(expanded) LyricsWindow17723(song,lyrics,position,playing,seek,command,colors) { expanded=false }
+            if(providers && !expanded) pickLyrics { providers=false }
+            if(expanded) LyricsWindow17723(song,lyrics,position,playing,seek,command,colors,sourceButton,{
+                if(providers) pickLyrics { providers=false }
+            }) { expanded=false }
         }
     }
 }
@@ -683,7 +714,7 @@ private data class Crop17674(val w: Float, val h: Float, val radius: Float) : an
 private fun LyricsWindow17723(
     song:Song, lines:List<com.music.bitchord.data.lyrics.LyricLine>?,
     position:com.music.bitchord.playback.PlaybackPosition, playing:Boolean,
-    seek:(Long)->Unit, command:(String)->Unit, colors:ColorScheme, close:()->Unit
+    seek:(Long)->Unit, command:(String)->Unit, colors:ColorScheme, sourceButton:@Composable ()->Unit, picker:@Composable ()->Unit, close:()->Unit
 ) {
     androidx.compose.ui.window.Dialog(onDismissRequest=close,
         properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)) {
@@ -698,10 +729,12 @@ private fun LyricsWindow17723(
                         Text(song.artist,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             color=colors.onSurface.copy(alpha=.72f),style=MaterialTheme.typography.bodyMedium)
                     }
+                    sourceButton()
                     IconButton(onClick={command("togglePlay")}) {
                         Icon(if(playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,if(playing)com.music.bitchord.auraText12(com.music.bitchord.R.string.pause) else com.music.bitchord.auraText12(com.music.bitchord.R.string.play))
                     }
                 }
+                picker()
                 Box(Modifier.fillMaxWidth().weight(1f)) {
                     com.music.bitchord.ui.player.AuraLyrics(song.videoId,lines,position,playing,seek,focus17723=true)
                 }

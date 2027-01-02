@@ -164,6 +164,28 @@ internal object NativeMusic {
     private var registrationRetry:Job?=null
     private var networkJob:Job?=null
     private var listener:android.net.ConnectivityManager.NetworkCallback?=null
+    private var radioJob:Job?=null
+    private fun continueAtEnd(app:Context) {
+        val rows=fields.plan.value
+        val seed=fields.current.value ?: return
+        val clock=fields.clock.value
+        val revision=transportRevision
+        val elapsed=android.os.SystemClock.elapsedRealtime()-clock.updated
+        if(clock.duration<=0L || clock.position+elapsed < clock.duration-1800L ||
+            rows.lastOrNull()?.videoId!=seed.videoId || fields.cursor.value!=rows.lastIndex) return
+        fun eligible()=wasActive && authenticated && revision==transportRevision &&
+            fields.current.value?.videoId==seed.videoId && fields.plan.value===rows &&
+            fields.loading.value.isBlank() && !fields.playing.value && !DlnaOutput.state.value.active &&
+            repeatMode.value=="off" && !shuffle.value && com.music.bitchord.data.settings.AppSettings.autoplay.value
+        radioJob?.cancel()
+        radioJob=scope.launch {
+            delay(1200)
+            if(!eligible()) return@launch
+            val seen=rows.mapTo(mutableSetOf()) { it.videoId }
+            val more=Recommendations176.radio(seed).filter { seen.add(it.videoId) }.take(20)
+            if(eligible() && more.isNotEmpty()) fields.start(app,more,0) {}
+        }
+    }
     private var wasActive=false
     private var stalled176=false
     private var verify176:Job?=null
@@ -649,7 +671,7 @@ internal object NativeMusic {
                 fields.buffering.value = false
             }
             "queue_changed", "get_queue" -> {
-                if(!authenticated || DlnaOutput.state.value.active || (data.has("is_active") && !data.optBoolean("is_active"))) return
+                if(fields.loading.value.isNotBlank() || !authenticated || DlnaOutput.state.value.active || (data.has("is_active") && !data.optBoolean("is_active"))) return
                 fun songs(array:JSONArray):List<Song> {
                     val plan=fields.plan.value.associateBy { it.videoId }
                     return (0 until array.length()).mapNotNull { index ->
@@ -743,6 +765,7 @@ internal object NativeMusic {
                     }
                 }
                 if (data.has("status")) {
+                    val paused1751Before=paused1751
                     val playback = data.optString("status")
                     if(playback=="paused" && fields.playing.value) transportRevision++
                     val tick=android.os.SystemClock.elapsedRealtime()
@@ -755,7 +778,9 @@ internal object NativeMusic {
                     if(data.optBoolean("is_active") && (playback=="playing" || playback=="buffering")) statusAt1751=tick
                     fields.buffering.value = playback == "buffering"
                     val startingNow=playback=="playing" && !fields.playing.value
+                    val finished=playback=="stopped" && fields.playing.value && !paused1751Before
                     fields.playing.value = playback == "playing"
+                    if(finished) continueAtEnd(app)
                     if(startingNow) {
                         SoloPlaybackService.request(app)
                         if(nextTracks.value.isEmpty()) syncQueue21()
@@ -1006,7 +1031,7 @@ internal object NativeMusic {
         } ?: throw ConnectError("Spotify 앱의 기기 목록에서 ${name(app)}에 먼저 연결하세요.")
         return found.getString("id").also { device = it; loggedIn = true; setupState.value = "Spotify 기기 연결 확인 · ${name(app)}" }
     }
-    suspend fun start(ctx: Context, list: List<String>, playlist: String?,album:String?=null,albumOffset:Int=0):Boolean {
+    suspend fun start(ctx: Context, list: List<String>, playlist: String?,album:String?=null,albumOffset:Int=0,jumpInPlaylist:Boolean=false):Boolean {
         context = ctx
         val generation = session
         paused1751=false
@@ -1018,15 +1043,48 @@ internal object NativeMusic {
         monitor?.cancel()
         fields.stage = "Soloist 기기 연결"
         val id = soloDevice(ctx)
+        // Login alone does not mean the local Connect receiver owns playback.
+        if(id == null && !wasActive) {
+            val ws=socket
+            try {
+                withTimeoutOrNull(4500L) {
+                    val devices=JSONObject(spotifyRequest("me/player/devices")).getJSONArray("devices")
+                    val ours=(0 until devices.length()).mapNotNull { devices.optJSONObject(it) }
+                        .singleOrNull { it.optString("name")==name(ctx) && !it.optBoolean("is_restricted") &&
+                            !it.isNull("id") && it.optString("id").isNotBlank() }
+                    ensureActive()
+                    if(ours!=null && !ours.optBoolean("is_active") && ws===socket && authenticated &&
+                        operation==transportRevision && !DlnaOutput.state.value.active) {
+                        val body=JSONObject().put("device_ids",JSONArray().put(ours.getString("id"))).put("play",false)
+                        spotifyRequest("me/player","PUT",body.toString())
+                        send("get_state")
+                        repeat(10) { if(wasActive) return@withTimeoutOrNull; delay(100) }
+                    }
+                }
+            } catch(e: CancellationException) { throw e }
+              catch(_: Exception) { /* Local URI playback can still activate the receiver. */ }
+        }
         currentCoroutineContext().ensureActive()
         if(DlnaOutput.state.value.active) throw ConnectError("DLNA 출력 중에는 기본 소스로 재생해요.")
         fields.stage = "Soloist 재생 요청"
         focusOn(ctx)
         val started = android.os.SystemClock.elapsedRealtime()
-        val expectedId = if (playlist == null) DIRECT + list.first().substringAfterLast(':') else null
+        val expectedId = if (jumpInPlaylist) DIRECT+list[albumOffset].substringAfterLast(':')
+            else if (playlist == null) DIRECT + list.first().substringAfterLast(':') else null
         clearQueue21()
-        if (id == null) {
-            if ((album!=null || list.size>1) && shuffle.value) send("set_shuffle","enabled",false)
+        if(jumpInPlaylist && playlist!=null) {
+            val devices=JSONObject(spotifyRequest("me/player/devices")).getJSONArray("devices")
+            val target=(0 until devices.length()).mapNotNull { devices.optJSONObject(it) }
+                .singleOrNull { it.optString("name")==name(ctx) && it.optBoolean("is_active") &&
+                    !it.optBoolean("is_restricted") && !it.isNull("id") }
+                ?: throw ConnectError("Aurasona 기기 연결을 확인하세요.")
+            currentCoroutineContext().ensureActive()
+            if(DlnaOutput.state.value.active || generation!=session) throw ConnectError("출력 기기가 변경됐어요.")
+            val body=JSONObject().put("context_uri","spotify:playlist:$playlist")
+                .put("offset",JSONObject().put("uri",list[albumOffset]))
+            spotifyRequest("me/player/play?device_id="+Uri.encode(target.getString("id")),"PUT",body.toString())
+        } else if (id == null) {
+            if (playlist==null && (album!=null || list.size>1) && shuffle.value) send("set_shuffle","enabled",false)
             val uri = album?.takeIf {albumOffset==0}?.let { "spotify:album:$it" } ?: playlist?.let { "spotify:playlist:$it" } ?: list.first()
             if (!send("play","uri",uri)) throw ConnectError("Soloist 연결이 끊어졌어요.")
         } else {
@@ -1075,7 +1133,8 @@ internal object NativeMusic {
                     send("play")
                     send("get_state")
                 }
-                if (soloReady(expectedId, actual, fields.playing.value, sink?.wroteAt ?: 0L, started)) break
+                val inContext = playlist==null || matchesMixTrack(list, actual)
+                if (inContext && soloReady(expectedId, actual, fields.playing.value, sink?.wroteAt ?: 0L, started)) break
                 delay(100)
             }
             true
@@ -1090,6 +1149,7 @@ internal object NativeMusic {
             throw ConnectError(if ((sink?.wroteAt ?: 0L) <= started) "오디오 수신 시간 초과 · Spotify 앱에서 " + name(ctx) + " 연결을 확인하세요."
                 else "재생 곡 상태 확인 시간 초과 · Spotify 연결을 확인하세요.")
         }
+        if(playlist!=null) clearQueue21()
         stalled176=false
         wasActive=true
         linkState.value = "오디오 수신 확인"
@@ -1186,6 +1246,9 @@ internal fun safeSeek1751(pos:Long,duration:Long,active:Boolean,same:Boolean):Bo
 
 internal fun acceptSoloEvent174(hasTrack:Boolean,starting:Boolean,status:String,hasActivity:Boolean,active:Boolean):Boolean =
     hasTrack || starting || (status=="playing" && (!hasActivity || active))
+
+internal fun matchesMixTrack(uris:List<String>, actual:String?):Boolean =
+    uris.isEmpty() || uris.any { DIRECT+it.substringAfterLast(':')==actual }
 
 internal fun soloReady(target: String?, actual: String?, playing: Boolean, lastWrite: Long, requested: Long): Boolean =
     !actual.isNullOrBlank() && (target == null || target == actual) && playing && lastWrite > requested

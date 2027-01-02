@@ -1035,7 +1035,7 @@ private fun Modifier.queueRepeatDisc(
 
 /** The queue's playback modes; the caller keeps this above the list viewport. */
 @Composable
-internal fun QueuePlaybackControls(
+fun QueuePlaybackControls(
     shuffleEnabled: Boolean,
     repeatMode: Int,
     autoplayEnabled: Boolean,

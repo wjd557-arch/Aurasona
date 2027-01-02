@@ -111,6 +111,11 @@ internal fun auraVersion(raw:String):Set<String> {
     return Regex("""(?<![\p{L}\p{N}])(live|acoustic|remix|remixed|cover|karaoke|instrumental|inst|sped[ -]up|slowed|demo|radio edit|unplugged|nightcore|orchestral(?: version)?|라이브|실황|커버|리믹스|어쿠스틱|반주|가라오케)(?![\p{L}\p{N}])""")
         .findAll(value).map { synonyms[it.value] ?: it.value }.toSet()
 }
+internal fun artistAlias(name:String):String = when(name.trim()) {
+    "강다니엘" -> "KANGDANIEL"
+    "블랙핑크" -> "BLACKPINK"
+    else -> name
+}
 internal fun rankRecording(
     song:Song,
     hit:Song,
@@ -135,7 +140,7 @@ internal fun rankRecording(
         return if(auraVersion(song.title)==auraVersion(hit.title)) 120 else -1
     }
     if(artist.isBlank()) return if(exact && album && delta!=null && delta<=2 && key(title)!=key(song.albumName.orEmpty())) 58 else -1
-    val primary=key(artist)==key(hit.artist.substringBefore(","))
+    val primary=key(artistAlias(artist))==key(artistAlias(hit.artist.substringBefore(",")))
     if(!primary && !TrackMatcher.sharesArtist(artist,hit.artist)) return -1
     if(delta!=null && delta>12) return -1
     // 기존: if(!exact && (delta==null || delta>2 || (!album && !artworkSimilar))) return -1
@@ -200,6 +205,8 @@ internal object DirectCatalog {
             .replace(Regex("""\s*\([^)]*\)"""), "")
             .trim()
         val title = auraSearchTitle(song.title, artist)
+        val normalizedArtist=java.text.Normalizer.normalize(auraWords(artistAlias(artist)),java.text.Normalizer.Form.NFC)
+        val simpleTitle=title.replace(Regex("""(?i)\s*[(](feat|ft|featuring)\.?\s+[^)]*[)]"""),"").trim()
         if (title.isBlank() || (artist.isBlank() && song.albumName.isNullOrBlank())) return@coroutineScope null
 
         suspend fun searchSpotify(term: String): List<Song> = try {
@@ -236,12 +243,14 @@ internal object DirectCatalog {
         if (!hasStrongHit) {
             val fallbackQueries = (
                     listOf(
+                        "$normalizedArtist $simpleTitle",
+                        "track:$simpleTitle artist:$normalizedArtist",
                         listOf(artist, song.albumName).filter { !it.isNullOrBlank() }.joinToString(" "),
                         artist,
                         title
                     ) + TrackMatcher.queries(TrackMatcher.targetOf(song))
                     ).filter { it.isNotBlank() }
-                .distinctBy { auraWords(it) }
+                .distinct()
                 .filterNot { it in fastQueries }
                 .take(4)
 
@@ -278,7 +287,7 @@ internal object DirectCatalog {
                     "top5=${candidates.values.take(5).map { "${it.title}/${it.artist}(${it.durationText})" }}"
         )
 
-        val best = chooseRecordingMatch(ranked) ?: return@coroutineScope null
+        val best = chooseRecordingMatch(ranked.groupBy { it.first.isrc?.takeIf(String::isNotBlank) ?: it.first.videoId }.values.map { group -> group.maxBy { it.second } }) ?: return@coroutineScope null
         val spId = best.videoId.removePrefix(DIRECT)
         AppSettings.mappedTrack(song.videoId, spId)
         AppSettings.mappedTrack("sp:$spId", song.videoId)

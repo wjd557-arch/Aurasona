@@ -5126,7 +5126,7 @@ fun AuraVolume() {
     }
 }
 
-val LocalSourceDialog173=androidx.compose.runtime.staticCompositionLocalOf<@Composable (String,()->Unit,(String)->Unit)->Unit> { { _,_,_-> } }
+val LocalSourceDialog173=androidx.compose.runtime.staticCompositionLocalOf<@Composable (String,String,()->Unit,(String)->Unit)->Unit> { { _,_,_,_-> } }
 val sourceSwitch173=kotlinx.coroutines.flow.MutableStateFlow<Pair<String,String>?>(null)
 
 @Composable
@@ -5136,7 +5136,7 @@ fun AuraSourceLine(track:com.music.bitchord.data.model.Song,ink:Color) {
     val name=if(direct) "Spotify · Soloist" else
         live?.takeIf { it.mediaId==track.videoId }?.sourceName?.takeIf { it.isNotBlank() } ?: com.music.bitchord.data.NerdStats.sourceFor(track.videoId)?.takeIf { it.isNotBlank() } ?: "♫"
     var choosing by remember(track.videoId){mutableStateOf(false)}
-    if(choosing) LocalSourceDialog173.current.invoke(name,{choosing=false}) {
+    if(choosing) LocalSourceDialog173.current.invoke(track.videoId,name,{choosing=false}) {
         choosing=false
         sourceSwitch173.value=track.videoId to it
     }
