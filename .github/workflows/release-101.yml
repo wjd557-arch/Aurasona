@@ -21,6 +21,10 @@ jobs:
           ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PW: ${{ secrets.KEY_PASSWORD }}
         run: |
+          test -n "$KS" || echo "::error::Missing KEYSTORE_BASE64"
+          test -n "$STORE_PW" || echo "::error::Missing KEYSTORE_PASSWORD"
+          test -n "$ALIAS" || echo "::error::Missing KEY_ALIAS"
+          test -n "$KEY_PW" || echo "::error::Missing KEY_PASSWORD"
           test -n "$KS" && test -n "$STORE_PW" && test -n "$ALIAS" && test -n "$KEY_PW" || { echo 'Signing configuration incomplete'; exit 1; }
       - uses: actions/checkout@v4
         with:
